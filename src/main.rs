@@ -1,11 +1,19 @@
-use axum::{extract::{Json, State}, http::{StatusCode}, middleware, middleware::Next, response::IntoResponse, routing::post, Router};
-use serde::{Deserialize, Serialize};
-use std::{env, net::SocketAddr, sync::Arc};
 use axum::extract::Request;
-use uuid::Uuid;
-use reqwest::Client;
+use axum::{
+    Router,
+    extract::{Json, State},
+    http::StatusCode,
+    middleware,
+    middleware::Next,
+    response::IntoResponse,
+    routing::post,
+};
 use dotenvy::dotenv;
 use middleware::from_fn_with_state;
+use reqwest::Client;
+use serde::{Deserialize, Serialize};
+use std::{env, net::SocketAddr, sync::Arc};
+use uuid::Uuid;
 
 #[derive(Clone)]
 struct AppConfig {
@@ -42,13 +50,17 @@ struct AliasResponseData {
 struct Alias {
     username: String,
     domain: String,
-    address: String
+    address: String,
 }
 
 impl Alias {
     fn new(username: String, domain: String) -> Self {
         let address = format!("{}@{}", username, domain);
-        Self {username, domain,address }
+        Self {
+            username,
+            domain,
+            address,
+        }
     }
 }
 
@@ -57,7 +69,10 @@ async fn main() {
     let _path = dotenv().ok();
 
     let cfg = Arc::new(AppConfig {
-        port: env::var("PORT").ok().and_then(|p| p.parse().ok()).unwrap_or(3000),
+        port: env::var("PORT")
+            .ok()
+            .and_then(|p| p.parse().ok())
+            .unwrap_or(3000),
         api_token: env::var("API_TOKEN").unwrap(),
         alias_domain: env::var("ALIAS_DOMAIN").unwrap(),
         forward_to: env::var("FORWARD_TO").unwrap(),
@@ -92,7 +107,7 @@ async fn auth(
     let token = auth_str.strip_prefix("Bearer ").unwrap_or("");
 
     if token != cfg.api_token {
-        return StatusCode::UNAUTHORIZED.into_response()
+        return StatusCode::UNAUTHORIZED.into_response();
     }
 
     next.run(request).await
@@ -106,9 +121,7 @@ async fn create_alias(
 
     if let Err(err) = add_alias_stalwart(&alias, &cfg).await {
         eprintln!("Failed to add alias: {:?}", err);
-        return Err(
-            StatusCode::INTERNAL_SERVER_ERROR
-        );
+        return Err(StatusCode::INTERNAL_SERVER_ERROR);
     }
 
     let now = chrono::Utc::now().timestamp_millis() as u64;
@@ -141,7 +154,6 @@ fn generate_alias(domain: Option<String>, config: &AppConfig) -> Alias {
 
 async fn add_alias_stalwart(alias: &Alias, config: &AppConfig) -> Result<(), reqwest::Error> {
     let url = format!("{}/principal/{}", config.stalwart_url, config.forward_to);
-
 
     let body = serde_json::json!([
         {
