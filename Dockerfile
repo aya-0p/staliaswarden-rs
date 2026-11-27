@@ -13,5 +13,5 @@ RUN cargo build --release --bin staliaswarden-rs
 
 FROM debian:trixie-slim AS runtime
 WORKDIR /app
-COPY --from=builder /app/target/release/staliaswarden-rs /usr/local/staliaswarden-rs
+COPY --from=builder /app/target/release/staliaswarden-rs /usr/local/bin/staliaswarden-rs
 ENTRYPOINT ["/usr/local/bin/staliaswarden-rs"]
