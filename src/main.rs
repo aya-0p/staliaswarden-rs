@@ -282,7 +282,7 @@ async fn handle_create_alias(
                 "local_part": local_part,
                 "domain": domain_part,
                 "description": site_domain,
-                "enabled": true,
+                "enable": true,
             }
         })),
     )
