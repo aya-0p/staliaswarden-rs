@@ -13,5 +13,8 @@ RUN cargo build --release --bin staliaswarden-rs
 
 FROM debian:trixie-slim AS runtime
 WORKDIR /app
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
 COPY --from=builder /app/target/release/staliaswarden-rs /usr/local/bin/staliaswarden-rs
 ENTRYPOINT ["/usr/local/bin/staliaswarden-rs"]
