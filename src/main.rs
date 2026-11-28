@@ -443,7 +443,7 @@ mod tests {
             .as_array()
             .map(|c| (c[0].clone(), c[1]["create"]["new1"].clone()))
             .unwrap();
-        assert_eq!(create["enabled"], true);
+        assert_eq!(create["enable"], true);
         assert_eq!(create["emailDomain"], "mail.example.org");
         assert_eq!(create["emailPrefix"], "ycombinator");
         assert_eq!(create["forDomain"], "news.ycombinator.com");

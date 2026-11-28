@@ -318,7 +318,7 @@ pub async fn add_alias_to_stalwart(
 
     // No accountId argument and no createdBy field: Stalwart derives both from
     // the credentials that authenticate the request.
-    let mut fields = json!({ "enabled": true, "emailDomain": domain });
+    let mut fields = json!({ "enable": true, "emailDomain": domain });
     for (key, value) in [
         ("description", description),
         ("emailPrefix", opts.email_prefix.as_deref()),
