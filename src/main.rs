@@ -207,10 +207,22 @@ async fn handle_create_alias(
         .and_then(Value::as_str)
         .and_then(extract_domain_from_description);
 
+    let prefix = site_domain.as_deref().map(|d| {
+        d.chars()
+            .map(|c| {
+                if c.is_ascii_alphanumeric() {
+                    c.to_ascii_lowercase()
+                } else {
+                    '_'
+                }
+            })
+            .collect::<String>()
+    });
+
     let opts = AliasOptions {
         for_domain: site_domain.clone(),
         url: site_domain.as_ref().map(|d| format!("https://{d}")),
-        email_prefix: site_domain.as_deref().map(|d| String::from(d)),
+        email_prefix: prefix,
     };
 
     let created = match add_alias_to_stalwart(
